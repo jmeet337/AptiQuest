@@ -9,6 +9,7 @@ const Exam = () => {
   const navigate = useNavigate();
   const { examData, setExamData, setAnswer, examConfig } = useStore();
   const [violated, setViolated] = useState(false);
+  const [showSubmitModal, setShowSubmitModal] = useState(false);
   const hasSubmittedRef = useRef(false);
 
   const { questions, currentQuestionIndex, answers, timeRemaining, isExamActive } = examData;
@@ -19,16 +20,16 @@ const Exam = () => {
     hasSubmittedRef.current = true;
 
     if (document.fullscreenElement) {
-      document.exitFullscreen().catch(() => {});
+      document.exitFullscreen().catch(() => { });
     }
 
     if (reason !== 'manual') {
       setViolated(true);
       // Store violation reason for the results page
-      setExamData({ 
-        isExamActive: false, 
+      setExamData({
+        isExamActive: false,
         isExamFinished: true,
-        violationReason: reason 
+        violationReason: reason
       });
       // Small delay so the user sees the violation message
       setTimeout(() => {
@@ -156,7 +157,7 @@ const Exam = () => {
           <h1 className="text-3xl font-display font-bold text-rose-400 mb-4">Exam Terminated</h1>
           <p className="th-muted text-lg mb-2">Security Violation Detected</p>
           <p className="th-faint text-sm mb-6">
-            Your exam has been automatically submitted due to a security policy violation. 
+            Your exam has been automatically submitted due to a security policy violation.
             No second chances are given.
           </p>
           <div className="bg-rose-500/10 border border-rose-500/20 rounded-xl p-4 mb-8">
@@ -181,7 +182,7 @@ const Exam = () => {
     'Mathematics': 'bg-primary-500/20 text-primary-400 border-primary-500/30',
     'Politics': 'bg-primary-500/20 text-primary-400 border-primary-500/30',
     'Physics': 'bg-primary-500/20 text-primary-400 border-primary-500/30',
-    
+
     'Logical': 'bg-amber-500/20 text-amber-400 border-amber-500/30',
     'History': 'bg-amber-500/20 text-amber-400 border-amber-500/30',
     'General Knowledge': 'bg-amber-500/20 text-amber-400 border-amber-500/30',
@@ -196,7 +197,7 @@ const Exam = () => {
   };
 
   return (
-    <div 
+    <div
       className="min-h-screen gradient-bg select-none flex flex-col"
       onCopy={handleCopyPaste}
       onPaste={handleCopyPaste}
@@ -211,7 +212,7 @@ const Exam = () => {
             <div className="h-6 w-px bg-surface-600/50"></div>
             <div className="hidden sm:flex items-center gap-2 text-sm font-medium bg-primary-500/10 px-3 py-1 rounded-lg border border-primary-500/20">
               <GraduationCap className="w-4 h-4 text-primary-400" />
-              <span className="text-primary-300">{examConfig.targetExam || 'General Aptitude'}</span>
+              <span className="text-primary-300">{examConfig.targetExam || 'Placement Aptitude'}</span>
             </div>
             <div className="h-6 w-px bg-surface-600/50 hidden sm:block"></div>
             <div className="th-muted text-sm font-medium">
@@ -220,13 +221,13 @@ const Exam = () => {
               <span>{questions.length}</span>
             </div>
           </div>
-          
+
           <div className="flex items-center gap-3">
             {/* Progress */}
             <div className="hidden md:flex items-center gap-3 mr-2">
               <div className="text-xs th-muted">{answeredCount} answered</div>
               <div className="w-32 h-1.5 bg-surface-800/50 rounded-full overflow-hidden">
-                <div 
+                <div
                   className="h-full gradient-primary rounded-full transition-all duration-500"
                   style={{ width: `${progressPercent}%` }}
                 ></div>
@@ -242,23 +243,18 @@ const Exam = () => {
             <ThemeToggle />
 
             {/* Timer */}
-            <div className={`flex items-center gap-2 font-mono text-base font-bold px-4 py-2 rounded-xl transition-all duration-300 ${
-              isUrgent 
-                ? 'bg-rose-500/20 text-rose-400 border border-rose-500/30 animate-pulse' 
-                : isWarning 
+            <div className={`flex items-center gap-2 font-mono text-base font-bold px-4 py-2 rounded-xl transition-all duration-300 ${isUrgent
+                ? 'bg-rose-500/20 text-rose-400 border border-rose-500/30 animate-pulse'
+                : isWarning
                   ? 'bg-amber-500/15 text-amber-400 border border-amber-500/20'
                   : 'glass-light th-heading'
-            }`}>
+              }`}>
               <Clock className="w-4 h-4" />
               {formatTime(timeRemaining)}
             </div>
 
-            <button 
-              onClick={() => {
-                if (window.confirm('Are you sure you want to submit? This action cannot be undone.')) {
-                  handleSubmit('manual');
-                }
-              }}
+            <button
+              onClick={() => setShowSubmitModal(true)}
               className="btn-primary text-white px-5 py-2 rounded-xl font-medium text-sm flex items-center gap-2"
             >
               <Send className="w-4 h-4" />
@@ -276,13 +272,12 @@ const Exam = () => {
               key={idx}
               onClick={() => setExamData({ currentQuestionIndex: idx })}
               title={q.topic}
-              className={`w-8 h-8 rounded-lg text-xs font-semibold flex-shrink-0 transition-all duration-200 ${
-                idx === currentQuestionIndex
+              className={`w-8 h-8 rounded-lg text-xs font-semibold flex-shrink-0 transition-all duration-200 ${idx === currentQuestionIndex
                   ? 'gradient-primary text-white shadow-lg shadow-primary-500/30 scale-110'
                   : answers[idx]
                     ? 'bg-emerald-500/20 text-emerald-400 border border-emerald-500/30'
                     : 'glass-light th-faint hover:th-body'
-              }`}
+                }`}
             >
               {idx + 1}
             </button>
@@ -304,13 +299,15 @@ const Exam = () => {
               </span>
             )}
             <div className="h-px flex-1 th-divider border-t"></div>
-            <span className="th-faint text-xs">+1 mark</span>
+            <span className="text-emerald-400 font-medium text-xs bg-emerald-500/10 px-2 py-1 rounded-md border border-emerald-500/20">
+              +1 mark
+            </span>
           </div>
 
           {/* Question Text */}
-          <h2 
-            className="text-xl md:text-2xl font-medium th-heading leading-relaxed mb-10" 
-            dangerouslySetInnerHTML={{ __html: currentQuestion.question }} 
+          <h2
+            className="text-xl md:text-2xl font-medium th-heading leading-relaxed mb-10"
+            dangerouslySetInnerHTML={{ __html: currentQuestion.question }}
           />
 
           {/* Options */}
@@ -319,27 +316,25 @@ const Exam = () => {
               const isSelected = answers[currentQuestionIndex] === option;
               const letters = ['A', 'B', 'C', 'D'];
               return (
-                <label 
+                <label
                   key={idx}
-                  className={`flex items-center p-4 md:p-5 rounded-2xl cursor-pointer transition-all duration-300 group ${
-                    isSelected 
-                      ? 'bg-primary-500/15 border border-primary-500/40 shadow-lg shadow-primary-500/10' 
+                  className={`flex items-center p-4 md:p-5 rounded-2xl cursor-pointer transition-all duration-300 group ${isSelected
+                      ? 'bg-primary-500/15 border border-primary-500/40 shadow-lg shadow-primary-500/10'
                       : 'glass-light hover:bg-primary-500/5'
-                  }`}
+                    }`}
                 >
-                  <div className={`w-10 h-10 rounded-xl flex items-center justify-center mr-4 text-sm font-bold transition-all duration-300 shrink-0 ${
-                    isSelected 
-                      ? 'gradient-primary text-white shadow-lg shadow-primary-500/30' 
+                  <div className={`w-10 h-10 rounded-xl flex items-center justify-center mr-4 text-sm font-bold transition-all duration-300 shrink-0 ${isSelected
+                      ? 'gradient-primary text-white shadow-lg shadow-primary-500/30'
                       : 'glass-light th-muted group-hover:th-heading'
-                  }`}>
+                    }`}>
                     {letters[idx]}
                   </div>
-                  <span 
-                    className={`text-base md:text-lg transition-colors duration-300 ${isSelected ? 'th-heading font-medium' : 'th-body group-hover:th-heading'}`} 
-                    dangerouslySetInnerHTML={{ __html: option }} 
+                  <span
+                    className={`text-base md:text-lg transition-colors duration-300 ${isSelected ? 'th-heading font-medium' : 'th-body group-hover:th-heading'}`}
+                    dangerouslySetInnerHTML={{ __html: option }}
                   />
-                  <input 
-                    type="radio" 
+                  <input
+                    type="radio"
                     name={`question-${currentQuestionIndex}`}
                     className="sr-only"
                     value={option}
@@ -361,7 +356,7 @@ const Exam = () => {
               <ChevronLeft className="w-5 h-5" />
               Previous
             </button>
-            
+
             {currentQuestionIndex < questions.length - 1 ? (
               <button
                 onClick={() => setExamData({ currentQuestionIndex: currentQuestionIndex + 1 })}
@@ -372,11 +367,7 @@ const Exam = () => {
               </button>
             ) : (
               <button
-                onClick={() => {
-                  if (window.confirm('Are you sure you want to submit? This action cannot be undone.')) {
-                    handleSubmit('manual');
-                  }
-                }}
+                onClick={() => setShowSubmitModal(true)}
                 className="btn-primary text-white px-6 py-3 rounded-xl font-medium flex items-center gap-2"
               >
                 <Send className="w-4 h-4" />
@@ -386,6 +377,44 @@ const Exam = () => {
           </div>
         </div>
       </main>
+
+      {/* Custom Submit Modal */}
+      {showSubmitModal && (
+        <div className="fixed inset-0 z-[100] flex items-center justify-center p-4">
+          <div className="absolute inset-0 bg-surface-900/40 backdrop-blur-sm" onClick={() => setShowSubmitModal(false)}></div>
+          <div className="relative glass-light rounded-3xl p-6 sm:p-8 max-w-sm w-full animate-slide-up shadow-2xl">
+            <div className="flex items-center gap-4 mb-6">
+              <div className="w-12 h-12 bg-primary-500/20 rounded-xl flex items-center justify-center border border-primary-500/30">
+                <Send className="w-6 h-6 text-primary-400" />
+              </div>
+              <div>
+                <h3 className="text-xl font-display font-bold th-heading">Submit Exam?</h3>
+              </div>
+            </div>
+            <p className="th-body mb-8 text-sm leading-relaxed">
+              Are you sure you want to submit? This action cannot be undone and you will not be able to change your answers.
+            </p>
+            <div className="flex flex-col sm:flex-row gap-3">
+              <button
+                type="button"
+                onClick={() => setShowSubmitModal(false)}
+                className="px-6 py-3 rounded-xl font-medium th-heading hover:bg-primary-500/10 transition-colors border th-divider-strong flex-1"
+              >
+                Cancel
+              </button>
+              <button
+                onClick={() => {
+                  setShowSubmitModal(false);
+                  handleSubmit('manual');
+                }}
+                className="px-6 py-3 rounded-xl font-semibold btn-primary text-white transition-all duration-300 flex items-center justify-center gap-2 flex-1 shadow-lg shadow-primary-500/25"
+              >
+                Submit Now
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 };

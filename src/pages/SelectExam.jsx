@@ -11,18 +11,7 @@ import ThemeToggle from '../components/ThemeToggle';
 import Logo from '../components/Logo';
 
 const EXAM_CONFIG_MAPPING = {
-  'General Aptitude': { topics: ['Quantitative', 'Logical', 'Verbal', 'Technical'], duration: 15, negativeMarking: false, questionCount: 10 },
   'Placement Aptitude': { topics: ['Quantitative', 'Logical', 'Verbal', 'Technical'], duration: 30, negativeMarking: false, questionCount: 20 },
-  'Software Engineer Interview': { topics: ['Computers', 'Logical'], duration: 60, negativeMarking: true, questionCount: 20 },
-  'Data Science Interview': { topics: ['Mathematics', 'Computers', 'Logical'], duration: 60, negativeMarking: true, questionCount: 20 },
-  'MBA Interview / CAT': { topics: ['Quantitative', 'Logical', 'Verbal', 'General Knowledge', 'Current Affairs'], duration: 60, negativeMarking: true, questionCount: 50 },
-  'MCA Interview / NIMCET': { topics: ['Mathematics', 'Computers', 'Logical'], duration: 60, negativeMarking: true, questionCount: 50 },
-  'UPSC / Civil Services': { topics: ['History', 'Geography', 'Politics', 'General Knowledge', 'Current Affairs'], duration: 60, negativeMarking: true, questionCount: 100 },
-  'JEE / Engineering': { topics: ['Mathematics', 'Physics', 'Computers'], duration: 60, negativeMarking: true, questionCount: 50 },
-  'NEET / Medical': { topics: ['Biology', 'Physics', 'Science & Nature'], duration: 60, negativeMarking: true, questionCount: 100 },
-  'Banking / IBPS': { topics: ['Quantitative', 'Logical', 'General Knowledge', 'Current Affairs'], duration: 60, negativeMarking: true, questionCount: 50 },
-  'SSC CGL': { topics: ['Quantitative', 'Logical', 'General Knowledge', 'Current Affairs'], duration: 60, negativeMarking: true, questionCount: 100 },
-  'SAT / GRE': { topics: ['Mathematics', 'Verbal'], duration: 60, negativeMarking: false, questionCount: 50 },
 };
 
 const difficultyConfig = {
@@ -40,7 +29,7 @@ const SelectExam = () => {
   const [step, setStep] = useState(1);
 
   const handleExamChange = (targetExam) => {
-    const config = EXAM_CONFIG_MAPPING[targetExam] || EXAM_CONFIG_MAPPING['General Aptitude'];
+    const config = EXAM_CONFIG_MAPPING[targetExam] || EXAM_CONFIG_MAPPING['Placement Aptitude'];
     
     setExamConfig({ 
       targetExam, 
@@ -190,7 +179,7 @@ const SelectExam = () => {
                           className={`p-3 rounded-xl text-center transition-all duration-300 ${
                             examConfig.difficulty === level
                               ? 'bg-primary-500/20 border border-primary-500/50 th-heading shadow-lg shadow-primary-500/10'
-                              : 'glass-light th-muted hover:th-heading hover:bg-white/10'
+                              : 'glass-light th-muted hover:th-heading hover:bg-primary-500/10'
                           }`}
                         >
                           <div className="text-lg mb-1">{config.icon}</div>
@@ -216,7 +205,7 @@ const SelectExam = () => {
                           className={`p-3 rounded-xl text-center transition-all duration-300 ${
                             examConfig.questionCount === count
                               ? 'bg-primary-500/20 border border-primary-500/50 th-heading shadow-lg shadow-primary-500/10'
-                              : 'glass-light th-muted hover:th-heading hover:bg-white/10'
+                              : 'glass-light th-muted hover:th-heading hover:bg-primary-500/10'
                           }`}
                         >
                           <div className="text-lg font-display font-bold">{count}</div>
@@ -240,7 +229,7 @@ const SelectExam = () => {
                           className={`p-3 rounded-xl text-center transition-all duration-300 ${
                             examConfig.duration === time
                               ? 'bg-primary-500/20 border border-primary-500/50 th-heading shadow-lg shadow-primary-500/10'
-                              : 'glass-light th-muted hover:th-heading hover:bg-white/10'
+                              : 'glass-light th-muted hover:th-heading hover:bg-primary-500/10'
                           }`}
                         >
                           <div className="text-lg font-display font-bold">{time}</div>
@@ -267,7 +256,7 @@ const SelectExam = () => {
                     >
                       <div className="flex items-center gap-3">
                         <div className={`w-8 h-8 rounded-lg flex items-center justify-center ${
-                          examConfig.negativeMarking ? 'bg-amber-500/20' : 'bg-surface-700/50'
+                          examConfig.negativeMarking ? 'bg-amber-500/20' : 'glass-light'
                         }`}>
                           {examConfig.negativeMarking ? '⚠️' : '✓'}
                         </div>
@@ -294,7 +283,7 @@ const SelectExam = () => {
                   <button
                     type="button"
                     onClick={() => setStep(1)}
-                    className="glass th-heading px-6 py-4 rounded-2xl font-semibold flex items-center justify-center gap-2 hover:bg-white/5 transition-colors"
+                    className="glass th-heading px-6 py-4 rounded-2xl font-semibold flex items-center justify-center gap-2 hover:bg-primary-500/10 transition-colors"
                   >
                     <ChevronLeft className="w-5 h-5" />
                     Back
@@ -345,7 +334,7 @@ const SelectExam = () => {
               Violation of any rule will result in immediate termination of the exam.
             </p>
 
-            <ul className="space-y-4 th-muted text-sm mb-8 bg-surface-800/30 p-4 rounded-2xl border border-white/5">
+            <ul className="space-y-4 th-muted text-sm mb-8 glass-light p-4 rounded-2xl">
               <li className="flex items-start gap-3">
                 <span className="text-rose-400 mt-0.5 shrink-0">✕</span>
                 <span>Do not <strong>switch tabs</strong> or open other applications.</span>
@@ -368,7 +357,7 @@ const SelectExam = () => {
               <button 
                 type="button"
                 onClick={() => setShowSecurityPopup(false)}
-                className="px-6 py-3 rounded-xl font-medium th-heading hover:bg-white/5 transition-colors border border-white/10 flex-1"
+                className="px-6 py-3 rounded-xl font-medium th-heading hover:bg-primary-500/10 transition-colors border th-divider-strong flex-1"
                 disabled={loading}
               >
                 Cancel

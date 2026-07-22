@@ -14,6 +14,7 @@ const Register = () => {
   const [successMsg, setSuccessMsg] = useState(null);
   const [loading, setLoading] = useState(false);
   const navigate = useNavigate();
+  const setUser = useStore(state => state.setUser);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -32,7 +33,8 @@ const Register = () => {
     if (result.error) {
       setError(result.error);
     } else {
-      setSuccessMsg("Registration successful! We've sent a verification link to your email. Please verify your account before logging in.");
+      setUser(result.user);
+      navigate('/dashboard');
     }
     setLoading(false);
   };

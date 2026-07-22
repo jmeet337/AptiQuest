@@ -68,26 +68,7 @@ const Dashboard = () => {
     return (prev.percentage > current.percentage) ? prev : current;
   }, { percentage: 0 });
 
-  // Performance by Topic (aggregate topicStats across all exams)
-  const aggregatedTopicStats = {};
-  examHistory.forEach(exam => {
-    if (exam.topicStats) {
-      Object.entries(exam.topicStats).forEach(([topic, stats]) => {
-        if (!aggregatedTopicStats[topic]) {
-          aggregatedTopicStats[topic] = { total: 0, correct: 0 };
-        }
-        aggregatedTopicStats[topic].total += stats.total;
-        aggregatedTopicStats[topic].correct += stats.correct;
-      });
-    }
-  });
-
-  const performanceData = Object.entries(aggregatedTopicStats).map(([topic, stats]) => {
-    return {
-      topic,
-      accuracy: stats.total > 0 ? Math.round((stats.correct / stats.total) * 100) : 0
-    };
-  }).sort((a, b) => b.accuracy - a.accuracy);
+  // Removed performanceData since My Performance navigates to /overview
 
   const formatDate = (isoString) => {
     const d = new Date(isoString);
@@ -111,7 +92,7 @@ const Dashboard = () => {
             </div>
             <button 
               onClick={handleLogout}
-              className="flex items-center gap-2 th-muted hover:th-heading px-4 py-2 rounded-xl hover:bg-white/5 transition-all duration-300"
+              className="flex items-center gap-2 th-muted hover:th-heading px-4 py-2 rounded-xl hover:bg-primary-500/10 transition-all duration-300"
             >
               <LogOut className="w-4 h-4" />
               <span className="hidden sm:inline text-sm">Logout</span>
@@ -134,21 +115,21 @@ const Dashboard = () => {
             <div className="space-y-2 mb-8">
               <button 
                 onClick={() => setActiveTab('overview')}
-                className={`w-full flex items-center gap-3 px-4 py-3 rounded-xl transition-all duration-300 ${activeTab === 'overview' ? 'bg-primary-500/20 text-primary-400 font-semibold' : 'th-muted hover:bg-white/5 hover:th-heading font-medium'}`}
+                className={`w-full flex items-center gap-3 px-4 py-3 rounded-xl transition-all duration-300 ${activeTab === 'overview' ? 'bg-primary-500/20 text-primary-400 font-semibold' : 'th-muted hover:bg-primary-500/10 hover:th-heading font-medium'}`}
               >
                 <BarChart3 className="w-5 h-5" />
                 Overview
               </button>
               <button 
-                onClick={() => setActiveTab('performance')}
-                className={`w-full flex items-center gap-3 px-4 py-3 rounded-xl transition-all duration-300 ${activeTab === 'performance' ? 'bg-primary-500/20 text-primary-400 font-semibold' : 'th-muted hover:bg-white/5 hover:th-heading font-medium'}`}
+                onClick={() => navigate('/overview')}
+                className="w-full flex items-center gap-3 px-4 py-3 rounded-xl transition-all duration-300 th-muted hover:bg-primary-500/10 hover:th-heading font-medium"
               >
                 <TrendingUp className="w-5 h-5" />
                 My Performance
               </button>
               <button 
                 onClick={() => setActiveTab('history')}
-                className={`w-full flex items-center gap-3 px-4 py-3 rounded-xl transition-all duration-300 ${activeTab === 'history' ? 'bg-primary-500/20 text-primary-400 font-semibold' : 'th-muted hover:bg-white/5 hover:th-heading font-medium'}`}
+                className={`w-full flex items-center gap-3 px-4 py-3 rounded-xl transition-all duration-300 ${activeTab === 'history' ? 'bg-primary-500/20 text-primary-400 font-semibold' : 'th-muted hover:bg-primary-500/10 hover:th-heading font-medium'}`}
               >
                 <BookOpen className="w-5 h-5" />
                 Applied Exams
@@ -211,7 +192,7 @@ const Dashboard = () => {
 
                   {examHistory.length === 0 ? (
                     <div className="glass rounded-3xl p-10 text-center flex flex-col items-center">
-                      <div className="w-16 h-16 bg-surface-700/30 rounded-full flex items-center justify-center mb-4">
+                      <div className="w-16 h-16 glass-light rounded-full flex items-center justify-center mb-4">
                         <BookOpen className="w-8 h-8 th-muted" />
                       </div>
                       <h3 className="text-xl font-display font-semibold th-heading mb-2">No Exams Taken Yet</h3>
@@ -228,9 +209,9 @@ const Dashboard = () => {
                       <h3 className="font-display font-semibold th-heading mb-4 text-lg">Recent Activity</h3>
                       <div className="space-y-4">
                         {examHistory.slice(0, 3).map((exam, i) => (
-                          <div key={i} className="bg-surface-800/30 p-4 rounded-xl flex items-center justify-between border border-white/5">
+                          <div key={i} className="glass-light p-4 rounded-xl flex items-center justify-between border th-divider-strong">
                             <div className="flex items-center gap-4">
-                              <div className="w-12 h-12 rounded-lg bg-surface-700/50 flex items-center justify-center shrink-0">
+                              <div className="w-12 h-12 rounded-lg bg-primary-500/10 flex items-center justify-center shrink-0">
                                 <Clock className="w-5 h-5 th-faint" />
                               </div>
                               <div>
@@ -253,41 +234,7 @@ const Dashboard = () => {
                 </div>
               )}
 
-              {/* === PERFORMANCE TAB === */}
-              {activeTab === 'performance' && (
-                <div>
-                  <h1 className="text-3xl font-display font-bold th-heading mb-6">My Performance</h1>
-                  
-                  {performanceData.length === 0 ? (
-                    <div className="glass rounded-3xl p-10 text-center">
-                      <p className="th-muted">Not enough data to display performance insights. Take some exams first!</p>
-                    </div>
-                  ) : (
-                    <div className="glass rounded-3xl p-8">
-                      <h3 className="font-display font-semibold th-heading mb-6 text-lg">Accuracy by Topic</h3>
-                      <div className="space-y-6">
-                        {performanceData.map((data, i) => (
-                          <div key={i}>
-                            <div className="flex justify-between text-sm mb-2">
-                              <span className="font-medium th-heading">{data.topic}</span>
-                              <span className="th-muted">{data.accuracy}%</span>
-                            </div>
-                            <div className="w-full h-3 bg-surface-700/50 rounded-full overflow-hidden">
-                              <div 
-                                className={`h-full rounded-full transition-all duration-1000 ${
-                                  data.accuracy >= 75 ? 'bg-emerald-500' : 
-                                  data.accuracy >= 50 ? 'bg-amber-500' : 'bg-rose-500'
-                                }`}
-                                style={{ width: `${data.accuracy}%` }}
-                              ></div>
-                            </div>
-                          </div>
-                        ))}
-                      </div>
-                    </div>
-                  )}
-                </div>
-              )}
+
 
               {/* === APPLIED EXAMS TAB === */}
               {activeTab === 'history' && (
@@ -298,7 +245,7 @@ const Dashboard = () => {
                     <div className="overflow-x-auto">
                       <table className="w-full text-left border-collapse">
                         <thead>
-                          <tr className="bg-surface-800/50 border-b th-divider">
+                          <tr className="glass-light border-b th-divider">
                             <th className="p-4 text-xs font-semibold th-muted uppercase tracking-wider">Date</th>
                             <th className="p-4 text-xs font-semibold th-muted uppercase tracking-wider">Topics</th>
                             <th className="p-4 text-xs font-semibold th-muted uppercase tracking-wider">Questions</th>
@@ -313,7 +260,7 @@ const Dashboard = () => {
                             </tr>
                           ) : (
                             examHistory.map((exam, i) => (
-                              <tr key={i} className="hover:bg-white/5 transition-colors">
+                              <tr key={i} className="hover:bg-primary-500/10 transition-colors">
                                 <td className="p-4 th-body text-sm whitespace-nowrap">{formatDate(exam.date)}</td>
                                 <td className="p-4 th-heading font-medium text-sm max-w-xs truncate">
                                   {exam.topics ? exam.topics.join(', ') : 'Mixed'}

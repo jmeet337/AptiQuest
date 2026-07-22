@@ -97,7 +97,7 @@ const Results = () => {
 
   const handleGoToOverview = () => {
     resetExam();
-    navigate('/dashboard'); // Changed from /overview to /dashboard since Dashboard is now the Student Portal
+    navigate('/overview'); 
   };
 
   if (!results) return null;

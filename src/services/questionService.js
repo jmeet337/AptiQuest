@@ -46,6 +46,52 @@ const resetSessionToken = async (token) => {
   }
 };
 
+const MOCK_QUESTIONS_BANK = {
+  'Quantitative': [
+    { q: 'What is 15% of 80?', c: '12', i: ['10', '15', '18'] },
+    { q: 'If a train travels 60 miles in 1.5 hours, what is its average speed?', c: '40 mph', i: ['45 mph', '50 mph', '60 mph'] },
+    { q: 'What is the square root of 144?', c: '12', i: ['10', '14', '16'] },
+    { q: 'Solve for x: 2x + 5 = 17', c: '6', i: ['5', '7', '8'] },
+    { q: 'What is the probability of rolling a 4 on a standard six-sided die?', c: '1/6', i: ['1/3', '1/2', '1/4'] }
+  ],
+  'Mathematics': [
+    { q: 'What is the value of Pi to two decimal places?', c: '3.14', i: ['3.12', '3.16', '3.18'] },
+    { q: 'What is the area of a circle with radius 5? (use π=3.14)', c: '78.5', i: ['31.4', '15.7', '100'] }
+  ],
+  'Logical': [
+    { q: 'Which number comes next in the sequence: 2, 6, 12, 20, 30, ...?', c: '42', i: ['40', '44', '48'] },
+    { q: 'If all bloops are razzies and all razzies are lazzies, then are all bloops lazzies?', c: 'Yes', i: ['No', 'Maybe', 'Cannot be determined'] },
+    { q: 'Find the odd one out: Apple, Banana, Carrot, Orange', c: 'Carrot', i: ['Apple', 'Banana', 'Orange'] },
+    { q: 'Which number comes next: 1, 1, 2, 3, 5, 8, ...?', c: '13', i: ['11', '12', '14'] },
+    { q: 'If A is taller than B, and B is taller than C, who is the shortest?', c: 'C', i: ['A', 'B', 'Cannot be determined'] }
+  ],
+  'Computers': [
+    { q: 'Which of the following is a key feature of C++?', c: 'Manual memory management using pointers', i: ['Garbage collection by default', 'Interpreted execution', 'Dynamic typing'] },
+    { q: 'What does HTTP stand for?', c: 'HyperText Transfer Protocol', i: ['HighText Transfer Protocol', 'HyperText Transmission Process', 'HyperLink Transfer Protocol'] },
+    { q: 'Which data structure uses LIFO (Last In First Out)?', c: 'Stack', i: ['Queue', 'Linked List', 'Tree'] },
+    { q: 'What is the primary function of an operating system?', c: 'To manage hardware and software resources', i: ['To compile code', 'To browse the internet', 'To protect from viruses'] },
+    { q: 'Which language is primarily used for styling web pages?', c: 'CSS', i: ['HTML', 'JavaScript', 'Python'] }
+  ],
+  'Verbal': [
+    { q: 'What is the closest synonym for the word "Benevolent"?', c: 'Kind-hearted', i: ['Cruel', 'Greedy', 'Apathetic'] },
+    { q: 'Identify the correct spelling.', c: 'Accommodate', i: ['Accomodate', 'Acommodate', 'Acomodate'] },
+    { q: 'What is the antonym of "Obscure"?', c: 'Clear', i: ['Hidden', 'Dark', 'Complicated'] },
+    { q: 'Choose the word that best completes the sentence: The new policy was implemented to ___ the negative effects of the economic downturn.', c: 'Mitigate', i: ['Aggravate', 'Exacerbate', 'Promote'] },
+    { q: 'What does the idiom "bite the bullet" mean?', c: 'To endure a painful experience', i: ['To chew on metal', 'To avoid a problem', 'To speak aggressively'] }
+  ],
+  'Technical': [
+    { q: 'What does SQL stand for?', c: 'Structured Query Language', i: ['Simple Query Language', 'Standard Question Language', 'System Query Logic'] },
+    { q: 'Which of the following is a NoSQL database?', c: 'MongoDB', i: ['PostgreSQL', 'MySQL', 'Oracle'] },
+    { q: 'What is the purpose of Git?', c: 'Version control', i: ['Web hosting', 'Database management', 'Code compilation'] },
+    { q: 'Which HTTP method is typically used to create a new resource?', c: 'POST', i: ['GET', 'PUT', 'DELETE'] },
+    { q: 'What is a REST API?', c: 'An architectural style for web services', i: ['A programming language', 'A database engine', 'A web browser'] }
+  ],
+  'General Knowledge': [
+    { q: 'What is the capital of France?', c: 'Paris', i: ['London', 'Berlin', 'Madrid'] },
+    { q: 'Who wrote "Hamlet"?', c: 'William Shakespeare', i: ['Charles Dickens', 'Mark Twain', 'Jane Austen'] }
+  ]
+};
+
 const generateMockQuestions = (count, topics) => {
   const selectedTopics = topics.length > 0 ? topics : ['Quantitative', 'Logical', 'Verbal', 'Technical'];
   const questions = [];
@@ -53,28 +99,18 @@ const generateMockQuestions = (count, topics) => {
   for (let i = 0; i < count; i++) {
     const topic = selectedTopics[i % selectedTopics.length];
     
-    let questionText = `Which of the following is a key concept in ${topic}?`;
-    let correct = `Core Principle of ${topic}`;
-    let options = [correct, `Irrelevant point A`, `Irrelevant point B`, `Irrelevant point C`];
+    // Get bank for this topic, or fallback to Technical if not found
+    const bank = MOCK_QUESTIONS_BANK[topic] || MOCK_QUESTIONS_BANK['Technical'];
     
-    if (topic === 'Quantitative' || topic === 'Mathematics') {
-      const a = Math.floor(Math.random() * 50) + 10;
-      const b = Math.floor(Math.random() * 50) + 10;
-      questionText = `What is ${a} + ${b}?`;
-      correct = (a + b).toString();
-      options = [correct, (a + b + 10).toString(), (a + b - 5).toString(), (a + b + 2).toString()];
-    } else if (topic === 'Logical') {
-      const start = Math.floor(Math.random() * 10);
-      questionText = `Which number comes next: ${start}, ${start+2}, ${start+4}, ${start+6}, ...?`;
-      correct = (start+8).toString();
-      options = [correct, (start+10).toString(), (start+9).toString(), (start+7).toString()];
-    } else if (topic === 'Computers' || topic === 'Technical') {
-      const langs = ['Python', 'JavaScript', 'Java', 'C++'];
-      const lang = langs[Math.floor(Math.random() * langs.length)];
-      questionText = `Which of the following is a feature of ${lang}?`;
-      correct = `Programming language feature`;
-      options = [correct, `Cooking ingredient`, `Musical instrument`, `Planet name`];
-    }
+    // Pick a question from the bank sequentially to avoid repeats if possible
+    const qData = bank[i % bank.length];
+    
+    // In case count > bank.length, append a small differentiator so it's technically unique
+    const differentiator = Math.floor(i / bank.length) > 0 ? ` (Variant ${Math.floor(i / bank.length) + 1})` : '';
+    
+    let questionText = qData.q + differentiator;
+    let correct = qData.c;
+    let options = [qData.c, ...qData.i];
     
     questions.push({
       id: `mock-${topic}-${i}-${Date.now()}`,
@@ -96,7 +132,7 @@ const generateMockQuestions = (count, topics) => {
  * @param {string[]} topics - Array of selected topics
  * @returns {Array} Array of standardized question objects
  */
-export const fetchQuestions = async (count, difficulty, topics = ['Quantitative', 'Logical', 'Verbal', 'Technical'], targetExam = 'General Aptitude') => {
+export const fetchQuestions = async (count, difficulty, topics = ['Quantitative', 'Logical', 'Verbal', 'Technical'], targetExam = 'Placement Aptitude') => {
   const selectedTopics = topics.length > 0 ? topics : ['Quantitative', 'Logical', 'Verbal', 'Technical'];
   
   try {

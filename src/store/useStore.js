@@ -10,9 +10,14 @@ const getInitialTheme = () => {
 
 const getExamHistory = () => {
   if (typeof window !== 'undefined') {
-    const saved = localStorage.getItem('aptiquest-exam-history');
-    if (saved) {
-      try { return JSON.parse(saved); } catch { return []; }
+    try {
+      const saved = localStorage.getItem('aptiquest-exam-history');
+      if (saved) {
+        const parsed = JSON.parse(saved);
+        if (Array.isArray(parsed)) return parsed;
+      }
+    } catch (e) {
+      console.error("Failed to parse exam history", e);
     }
   }
   return [];
@@ -48,10 +53,10 @@ const useStore = create((set, get) => ({
   }),
   
   examConfig: {
-    targetExam: 'General Aptitude',
+    targetExam: 'Placement Aptitude',
     difficulty: 'Easy',
-    questionCount: 10,
-    duration: 15,
+    questionCount: 20,
+    duration: 30,
     negativeMarking: false,
     topics: ['Quantitative', 'Logical', 'Verbal', 'Technical'],
   },
@@ -89,12 +94,14 @@ const useStore = create((set, get) => ({
   examHistory: getExamHistory(),
   
   setExamHistory: (history) => set(() => {
-    localStorage.setItem('aptiquest-exam-history', JSON.stringify(history));
-    return { examHistory: history };
+    const safeHistory = Array.isArray(history) ? history : [];
+    localStorage.setItem('aptiquest-exam-history', JSON.stringify(safeHistory));
+    return { examHistory: safeHistory };
   }),
 
   saveExamResult: (result) => set((state) => {
-    const newHistory = [result, ...state.examHistory].slice(0, 50); // Keep last 50
+    const currentList = Array.isArray(state.examHistory) ? state.examHistory : [];
+    const newHistory = [result, ...currentList].slice(0, 50); // Keep last 50
     localStorage.setItem('aptiquest-exam-history', JSON.stringify(newHistory));
     return { examHistory: newHistory };
   }),
