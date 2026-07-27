@@ -200,7 +200,7 @@ const Exam = () => {
 
   return (
     <div
-      className="min-h-screen gradient-bg select-none flex flex-col"
+      className="min-h-screen gradient-bg select-none flex flex-col anti-cheat-secure"
       onCopy={handleCopyPaste}
       onPaste={handleCopyPaste}
       onCut={handleCopyPaste}

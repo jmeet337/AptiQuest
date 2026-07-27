@@ -250,6 +250,25 @@
     box-shadow: 0 0 30px rgba(16, 185, 129, 0.3), 0 0 60px rgba(16, 185, 129, 0.1);
   }
 
+  /* Strict Anti-Cheat & Mobile Restrictions */
+  .anti-cheat-secure {
+    -webkit-user-select: none !important;
+    user-select: none !important;
+    -webkit-touch-callout: none !important;
+    -webkit-user-drag: none !important;
+  }
+
+  .anti-cheat-secure img, .anti-cheat-secure svg {
+    pointer-events: none !important;
+  }
+
+  .exam-blur-active {
+    filter: blur(15px) grayscale(100%);
+    opacity: 0.1;
+    pointer-events: none;
+    transition: filter 0.05s ease-in, opacity 0.05s ease-in;
+  }
+
   .card-hover {
     transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
   }

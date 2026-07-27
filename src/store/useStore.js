@@ -1,4 +1,5 @@
 import { create } from 'zustand';
+import { persist, createJSONStorage } from 'zustand/middleware';
 
 const getInitialTheme = () => {
   if (typeof window !== 'undefined') {
@@ -33,8 +34,10 @@ const getInitialUser = () => {
   return null;
 };
 
-const useStore = create((set, get) => ({
-  user: getInitialUser(),
+const useStore = create(
+  persist(
+    (set, get) => ({
+      user: getInitialUser(),
   setUser: (user) => set(() => {
     if (user) {
       localStorage.setItem('aptiquest-user', JSON.stringify(user));
@@ -110,6 +113,15 @@ const useStore = create((set, get) => ({
     localStorage.removeItem('aptiquest-exam-history');
     return { examHistory: [] };
   }),
-}));
+    }),
+    {
+      name: 'aptiquest-exam-storage',
+      partialize: (state) => ({ 
+        examData: state.examData, 
+        examConfig: state.examConfig 
+      }),
+    }
+  )
+);
 
 export default useStore;
