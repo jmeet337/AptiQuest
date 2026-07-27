@@ -61,7 +61,7 @@ const Landing = () => {
           
           <h1 className="text-5xl md:text-7xl font-display font-bold th-heading leading-tight mb-6">
             Master Your <br />
-            <span className="gradient-text">Competitive Exams</span>
+            <span className="gradient-text">Interview Preparation</span>
           </h1>
           
           <p className="th-muted text-lg md:text-xl max-w-2xl mx-auto mb-10 leading-relaxed">
@@ -74,7 +74,7 @@ const Landing = () => {
               onClick={() => navigate(user ? '/dashboard' : '/register')}
               className="w-full sm:w-auto btn-primary text-white px-8 py-4 rounded-2xl font-semibold text-lg flex items-center justify-center gap-2 group shadow-xl shadow-primary-500/25"
             >
-              Start Practicing Free
+              Start Practicing
               <ArrowRight className="w-5 h-5 group-hover:translate-x-1 transition-transform" />
             </button>
             {!user && (

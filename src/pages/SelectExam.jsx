@@ -1,4 +1,4 @@
-  import { useState } from 'react';
+import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import useStore from '../store/useStore';
 import { fetchQuestions } from '../services/questionService';
@@ -11,7 +11,11 @@ import ThemeToggle from '../components/ThemeToggle';
 import Logo from '../components/Logo';
 
 const EXAM_CONFIG_MAPPING = {
-  'Placement Aptitude': { topics: ['Quantitative', 'Logical', 'Verbal', 'Technical'], duration: 30, negativeMarking: false, questionCount: 20 },
+  'MCA': { topics: ['Quantitative', 'Logical', 'Computers', 'Technical'], duration: 60, negativeMarking: true, questionCount: 50 },
+  'MBA': { topics: ['Quantitative', 'Logical', 'Verbal', 'General Knowledge'], duration: 60, negativeMarking: true, questionCount: 50 },
+  'MSc. IT': { topics: ['Quantitative', 'Logical', 'Computers', 'Technical'], duration: 60, negativeMarking: true, questionCount: 50 },
+  'B.Tech / B.E.': { topics: ['Quantitative', 'Logical', 'Mathematics', 'Technical'], duration: 90, negativeMarking: true, questionCount: 100 },
+  'BBA / BCA': { topics: ['Quantitative', 'Logical', 'Verbal', 'Computers'], duration: 45, negativeMarking: false, questionCount: 50 },
 };
 
 const difficultyConfig = {
@@ -29,7 +33,7 @@ const SelectExam = () => {
   const [step, setStep] = useState(1);
 
   const handleExamChange = (targetExam) => {
-    const config = EXAM_CONFIG_MAPPING[targetExam] || EXAM_CONFIG_MAPPING['Placement Aptitude'];
+    const config = EXAM_CONFIG_MAPPING[targetExam] || EXAM_CONFIG_MAPPING['MCA'];
     
     setExamConfig({ 
       targetExam, 
@@ -117,7 +121,7 @@ const SelectExam = () => {
               Start New <span className="gradient-text">Exam</span>
             </h1>
             <p className="th-muted text-lg">
-              {step === 1 ? "Select your target exam to begin" : "Review and customize your exam configuration"}
+              {step === 1 ? "Select your stream to begin" : "Review and customize your exam configuration"}
             </p>
           </div>
         </div>
@@ -221,7 +225,7 @@ const SelectExam = () => {
                       Time Duration
                     </label>
                     <div className="grid grid-cols-3 gap-2">
-                      {[15, 30, 60].map((time) => (
+                      {[15, 30, 45, 60, 90].map((time) => (
                         <button
                           key={time}
                           type="button"

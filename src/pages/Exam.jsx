@@ -44,7 +44,9 @@ const Exam = () => {
   // === ZERO-TOLERANCE ANTI-CHEAT SYSTEM ===
   useEffect(() => {
     if (!isExamActive || questions.length === 0) {
-      navigate('/dashboard');
+      if (!hasSubmittedRef.current) {
+        navigate('/dashboard');
+      }
       return;
     }
 

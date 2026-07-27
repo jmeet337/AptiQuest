@@ -60,7 +60,7 @@ const Register = () => {
           <div className="glass rounded-3xl p-8 lg:p-10">
             <div className="mb-8">
               <h2 className="text-2xl font-display font-bold th-heading mb-2">Create your account</h2>
-              <p className="th-muted">Start your competitive exam preparation today</p>
+              <p className="th-muted">Start your interview preparation today</p>
             </div>
             
             {error && (
@@ -165,7 +165,7 @@ const Register = () => {
             <span className="gradient-text">Exam Excellence</span>
           </h1>
           <p className="th-muted text-lg mb-12 leading-relaxed">
-            Join thousands of students who trust AptiQuest to prepare for their competitive examinations 
+            Join thousands of students who trust AptiQuest with their interview preparation 
             with confidence and precision.
           </p>
 

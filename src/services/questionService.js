@@ -96,19 +96,51 @@ const generateMockQuestions = (count, topics) => {
   const selectedTopics = topics.length > 0 ? topics : ['Quantitative', 'Logical', 'Verbal', 'Technical'];
   const questions = [];
   
+  // Track how many questions we've pulled from each bank to avoid repeats
+  const topicIndices = {};
+  selectedTopics.forEach(t => topicIndices[t] = 0);
+
+  // Shuffle the banks once so the order is random but non-repeating
+  const shuffledBanks = {};
+  selectedTopics.forEach(t => {
+    shuffledBanks[t] = shuffleArray(MOCK_QUESTIONS_BANK[t] || MOCK_QUESTIONS_BANK['Technical']);
+  });
+
   for (let i = 0; i < count; i++) {
     const topic = selectedTopics[i % selectedTopics.length];
+    const bank = shuffledBanks[topic];
+    const currentIndex = topicIndices[topic];
     
-    // Get bank for this topic, or fallback to Technical if not found
-    const bank = MOCK_QUESTIONS_BANK[topic] || MOCK_QUESTIONS_BANK['Technical'];
+    let qData;
     
-    // Pick a question from the bank sequentially to avoid repeats if possible
-    const qData = bank[i % bank.length];
+    // If we haven't exhausted the bank, use a unique question from it
+    if (currentIndex < bank.length) {
+      qData = bank[currentIndex];
+      topicIndices[topic]++;
+    } else {
+      // If bank is exhausted, generate a dynamic infinite question so it never repeats
+      if (topic === 'Quantitative' || topic === 'Mathematics') {
+        const a = Math.floor(Math.random() * 50) + 10 + i;
+        const b = Math.floor(Math.random() * 10) + 2;
+        const c = a * b;
+        qData = { q: `What is ${a} multiplied by ${b}?`, c: c.toString(), i: [(c + a).toString(), (c - b).toString(), (c + 10).toString()] };
+      } else if (topic === 'Logical') {
+        const start = Math.floor(Math.random() * 10) + 1 + i;
+        const step = Math.floor(Math.random() * 5) + 2;
+        qData = { q: `Find the next number in the series: ${start}, ${start + step}, ${start + step * 2}, ${start + step * 3}, ...?`, c: (start + step * 4).toString(), i: [(start + step * 5).toString(), (start + step * 4 + 1).toString(), (start + step * 3 + step).toString()] };
+      } else {
+        // Fallback for verbal/technical - generate permutations
+        const concepts = ['Data Structures', 'Algorithms', 'Networking', 'Databases', 'Operating Systems', 'Web Development', 'Cloud Computing', 'Machine Learning'];
+        const concept = concepts[i % concepts.length];
+        qData = {
+          q: `Which of the following is a key concept in ${concept}? (ID: ${i})`,
+          c: `Core principle of ${concept}`,
+          i: [`An outdated concept`, `A hardware component`, `A UI design pattern`]
+        };
+      }
+    }
     
-    // In case count > bank.length, append a small differentiator so it's technically unique
-    const differentiator = Math.floor(i / bank.length) > 0 ? ` (Variant ${Math.floor(i / bank.length) + 1})` : '';
-    
-    let questionText = qData.q + differentiator;
+    let questionText = qData.q;
     let correct = qData.c;
     let options = [qData.c, ...qData.i];
     
@@ -132,140 +164,19 @@ const generateMockQuestions = (count, topics) => {
  * @param {string[]} topics - Array of selected topics
  * @returns {Array} Array of standardized question objects
  */
-export const fetchQuestions = async (count, difficulty, topics = ['Quantitative', 'Logical', 'Verbal', 'Technical'], targetExam = 'Placement Aptitude') => {
+export const fetchQuestions = async (count, difficulty, topics = ['Quantitative', 'Logical', 'Verbal', 'Technical'], targetExam = 'MCA') => {
   const selectedTopics = topics.length > 0 ? topics : ['Quantitative', 'Logical', 'Verbal', 'Technical'];
   
-  try {
-    // Map difficulty if provided, OpenTDB expects 'easy', 'medium', or 'hard'.
-    let diffParam = '';
-    const diffMap = {
-      'beginner': 'easy',
-      'easy': 'easy',
-      'intermediate': 'medium',
-      'moderate': 'medium',
-      'medium': 'medium',
-      'advanced': 'hard',
-      'hard': 'hard'
-    };
-    
-    if (difficulty && difficulty.toLowerCase() !== 'all') {
-       const mappedDiff = diffMap[difficulty.toLowerCase()];
-       if (mappedDiff) {
-         diffParam = `&difficulty=${mappedDiff}`;
-       }
-    }
-
-    let categoryParam = '';
-    
-    // Map individual topics to OpenTDB categories
-    const topicCategoryMap = {
-      'Quantitative': 19, // Mathematics
-      'Mathematics': 19, // Mathematics
-      'Logical': null, // Mixed/General
-      'Verbal': 10, // Books
-      'Technical': 18, // Computers
-      'Computers': 18, // Computers
-      'History': 23, // History
-      'Geography': 22, // Geography
-      'Politics': 24, // Politics
-      'General Knowledge': 9, // General Knowledge
-      'Current Affairs': 24, // Using Politics/News related as Current Affairs proxy
-      'Science & Nature': 17, // Science & Nature
-      'Physics': 17, // Science & Nature (closest)
-      'Biology': 17 // Science & Nature (closest)
-    };
-
-    if (selectedTopics.length > 0) {
-      // Get all valid API categories from the selected topics
-      const validCategories = selectedTopics
-        .map(topic => topicCategoryMap[topic])
-        .filter(cat => cat !== null && cat !== undefined);
-        
-      if (validCategories.length > 0) {
-        // OpenTDB only supports 1 category per request, so pick one randomly from the chosen topics
-        const randomCategory = validCategories[Math.floor(Math.random() * validCategories.length)];
-        categoryParam = `&category=${randomCategory}`;
-      }
-    }
-
-    // Get Session token to ensure fresh, daily changing questions
-    const token = await getSessionToken();
-    const tokenParam = token ? `&token=${token}` : '';
-    // Cache buster for daily uniqueness based on date if token fails
-    const dateSeed = new Date().toISOString().split('T')[0];
-
-    // OpenTDB maximum amount is 50. If count > 50, fetch 50 and we will generate mocks for the rest.
-    const apiAmount = Math.min(count, 50);
-    let url = `https://opentdb.com/api.php?amount=${apiAmount}&type=multiple${diffParam}${categoryParam}${tokenParam}&_seed=${dateSeed}`;
-
-    // Fetch from OpenTDB API
-    let response = await fetch(url);
-    
-    if (!response.ok) {
-      throw new Error(`API returned status: ${response.status}`);
-    }
-
-    let data = await response.json();
-    
-    // If token is exhausted (Code 4), reset it and retry
-    if (data.response_code === 4 && token) {
-      await resetSessionToken(token);
-      response = await fetch(url);
-      data = await response.json();
-    }
-    
-    if (data.response_code !== 0) {
-       // Rate limit or not enough questions for specific difficulty.
-      if (data.response_code === 5) {
-        console.warn("API rate limit hit. Retrying after 2 seconds...");
-        await new Promise(resolve => setTimeout(resolve, 2000));
-        const fallbackResponse = await fetch(url);
-        const fallbackData = await fallbackResponse.json();
-        if (fallbackData.response_code !== 0) throw new Error("Fallback fetch failed.");
-        data.results = fallbackData.results;
-      } else if (data.response_code === 1) {
-        // Not enough questions. Try fetching fewer questions, but keep difficulty strict.
-        console.warn("Not enough questions for criteria. Attempting to fetch a smaller amount...");
-        const fallbackUrl = `https://opentdb.com/api.php?amount=${Math.min(apiAmount, 10)}&type=multiple${diffParam}${categoryParam}${tokenParam}&_seed=${dateSeed}`;
-        const fallbackResponse = await fetch(fallbackUrl);
-        const fallbackData = await fallbackResponse.json();
-        if (fallbackData.response_code !== 0) throw new Error("Fallback fetch failed.");
-        data.results = fallbackData.results;
-      } else {
-        throw new Error(`API returned response code: ${data.response_code}`);
-      }
-    }
-
-    let apiQuestions = data.results || [];
-    
-    // Distribute the fetched API questions across the requested topics
-    let allQuestions = apiQuestions.map((q, idx) => {
-      const assignedTopic = selectedTopics[idx % selectedTopics.length];
-      
-      const options = [q.correct_answer, ...q.incorrect_answers].map(decodeHTML);
-      const shuffledOptions = shuffleArray(options);
-
-      return {
-        id: `${assignedTopic}-${idx}-${Date.now()}`,
-        topic: assignedTopic,
-        question: decodeHTML(q.question),
-        options: shuffledOptions,
-        correct_answer: decodeHTML(q.correct_answer)
-      };
-    });
-
-    // If we didn't get enough questions from the API (due to amount clamp or fallback), generate mocks to fill the gap
-    if (allQuestions.length < count) {
-      const needed = count - allQuestions.length;
-      const mockQuestions = generateMockQuestions(needed, selectedTopics);
-      allQuestions = [...allQuestions, ...mockQuestions];
-    }
-
-    // Shuffle the final list so topics appear in random order
-    return shuffleArray(allQuestions);
-  } catch (error) {
-    console.error("Error fetching questions from API, falling back to mock data:", error);
-    // Guarantee that we ALWAYS return the requested number of questions
-    return generateMockQuestions(count, selectedTopics);
-  }
+  // We use the mock bank exclusively to guarantee that every question 
+  // strictly aligns with the selected domain/stream's specific topics.
+  // The OpenTDB API is limited to general trivia and cannot accurately 
+  // provide domain-specific aptitude questions (like Logical, Quantitative) 
+  // without mislabeling them due to rate-limit constraints.
+  
+  return new Promise((resolve) => {
+    // Simulate network delay for realistic UX
+    setTimeout(() => {
+      resolve(generateMockQuestions(count, selectedTopics));
+    }, 800);
+  });
 };

@@ -47,7 +47,7 @@ const Login = () => {
           
           <h1 className="text-5xl font-display font-bold th-heading mb-6 leading-tight">
             Master Your <br />
-            <span className="gradient-text">Competitive Exams</span>
+            <span className="gradient-text">Interview Preparation</span>
           </h1>
           <p className="th-muted text-lg mb-12 leading-relaxed">
             The most advanced exam simulation platform. Practice with real-time anti-cheat protection, 
