@@ -5,6 +5,7 @@ import { Mail, Lock, ArrowRight, Sparkles, Trophy, Users } from 'lucide-react';
 import useStore from '../store/useStore';
 import ThemeToggle from '../components/ThemeToggle';
 import Logo from '../components/Logo';
+import ErrorPopup from '../components/ErrorPopup';
 
 const Login = () => {
   const [email, setEmail] = useState('');
@@ -98,12 +99,6 @@ const Login = () => {
               <h2 className="text-2xl font-display font-bold th-heading mb-2">Welcome back</h2>
               <p className="th-muted">Sign in to continue your learning journey</p>
             </div>
-            
-            {error && (
-              <div className="bg-rose-500/10 border border-rose-500/30 text-rose-400 p-4 rounded-xl mb-6 text-sm animate-slide-up">
-                {error}
-              </div>
-            )}
 
             <form onSubmit={handleSubmit} className="space-y-5">
               <div>
@@ -161,6 +156,8 @@ const Login = () => {
           </div>
         </div>
       </div>
+
+      <ErrorPopup error={error} title="Login Failed" onClose={() => setError(null)} />
     </div>
   );
 };

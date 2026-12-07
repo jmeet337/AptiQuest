@@ -9,6 +9,7 @@ import {
 } from 'lucide-react';
 import ThemeToggle from '../components/ThemeToggle';
 import Logo from '../components/Logo';
+import ErrorPopup from '../components/ErrorPopup';
 
 const EXAM_CONFIG_MAPPING = {
   'MCA': { topics: ['Quantitative', 'Logical', 'Computers', 'Technical'], duration: 60, negativeMarking: true, questionCount: 50 },
@@ -59,33 +60,39 @@ const SelectExam = () => {
     setLoading(true);
     setError(null);
 
-    const questions = await fetchQuestions(
-      examConfig.questionCount, 
-      examConfig.difficulty, 
-      examConfig.topics,
-      examConfig.targetExam
-    );
-    
-    if (questions.length === 0) {
-      setError("Failed to fetch questions. Please try again.");
+    try {
+      const questions = await fetchQuestions(
+        examConfig.questionCount, 
+        examConfig.difficulty, 
+        examConfig.topics,
+        examConfig.targetExam
+      );
+      
+      if (!questions || questions.length === 0) {
+        setError("Failed to fetch questions. Please try again.");
+        setLoading(false);
+        setShowSecurityPopup(false);
+        return;
+      }
+
+      setExamData({
+        questions,
+        currentQuestionIndex: 0,
+        answers: {},
+        timeRemaining: examConfig.duration * 60,
+        isExamActive: true,
+        isExamFinished: false,
+        violationReason: null,
+      });
+
       setLoading(false);
       setShowSecurityPopup(false);
-      return;
+      navigate('/exam');
+    } catch (err) {
+      setError(err?.message || "Failed to load questions. Please try again.");
+      setLoading(false);
+      setShowSecurityPopup(false);
     }
-
-    setExamData({
-      questions,
-      currentQuestionIndex: 0,
-      answers: {},
-      timeRemaining: examConfig.duration * 60,
-      isExamActive: true,
-      isExamFinished: false,
-      violationReason: null,
-    });
-
-    setLoading(false);
-    setShowSecurityPopup(false);
-    navigate('/exam');
   };
 
   const currentDiff = difficultyConfig[examConfig.difficulty];
@@ -125,13 +132,6 @@ const SelectExam = () => {
             </p>
           </div>
         </div>
-
-        {error && (
-          <div className="bg-rose-500/10 border border-rose-500/30 text-rose-400 p-4 rounded-xl mb-8 text-sm animate-slide-up flex items-center gap-3">
-            <Shield className="w-5 h-5 shrink-0" />
-            {error}
-          </div>
-        )}
 
         {step === 1 && (
           <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4 animate-slide-up-delayed">
@@ -384,6 +384,8 @@ const SelectExam = () => {
           </div>
         </div>
       )}
+
+      <ErrorPopup error={error} title="Unable to Start Exam" onClose={() => setError(null)} />
     </div>
   );
 };

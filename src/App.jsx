@@ -12,10 +12,12 @@ import Results from './pages/Results';
 import Overview from './pages/Overview';
 import Landing from './pages/Landing';
 import useStore from './store/useStore';
+import { saveUserProfile, subscribeToUserExams } from './services/dbService';
 
 function App() {
   const user = useStore(state => state.user);
   const setUser = useStore(state => state.setUser);
+  const setExamHistory = useStore(state => state.setExamHistory);
   const theme = useStore(state => state.theme);
   const [isAuthChecking, setIsAuthChecking] = useState(!user);
 
@@ -27,11 +29,32 @@ function App() {
   // Listen to Firebase Auth state changes
   useEffect(() => {
     const unsubscribe = onAuthStateChanged(auth, (currentUser) => {
-      setUser(currentUser ? { uid: currentUser.uid, email: currentUser.email } : null);
+      if (currentUser?.uid && currentUser?.email) {
+        setUser({ uid: currentUser.uid, email: currentUser.email });
+        // Save plain unencrypted email to Firestore
+        saveUserProfile(currentUser.uid, currentUser.email).catch(() => {});
+      } else {
+        setUser(null);
+      }
       setIsAuthChecking(false);
     });
     return () => unsubscribe();
   }, [setUser]);
+
+  // Real-time Firestore sync across the entire app
+  useEffect(() => {
+    let unsubscribe = () => {};
+    if (user?.uid) {
+      unsubscribe = subscribeToUserExams(user.uid, (exams, error) => {
+        if (!error && Array.isArray(exams)) {
+          setExamHistory(exams);
+        }
+      });
+    } else {
+      setExamHistory([]);
+    }
+    return () => unsubscribe();
+  }, [user?.uid, setExamHistory]);
 
   if (isAuthChecking) {
     return (

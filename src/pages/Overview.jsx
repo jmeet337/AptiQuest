@@ -1,12 +1,14 @@
-import { useMemo, useState } from 'react';
+import { useMemo, useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import useStore from '../store/useStore';
+import { subscribeToUserExams } from '../services/dbService';
 import { 
-  GraduationCap, ArrowLeft, TrendingUp, BarChart3, 
-  Target, Award, Calendar, ChevronRight, XCircle, Ban, Activity
+  ArrowLeft, TrendingUp, BarChart3, 
+  Target, Award, Calendar, ChevronRight, Ban, Activity
 } from 'lucide-react';
 import ThemeToggle from '../components/ThemeToggle';
 import Logo from '../components/Logo';
+import ErrorPopup from '../components/ErrorPopup';
 
 // ============================================================
 // SVG Score Trend Line Chart Component
@@ -14,27 +16,29 @@ import Logo from '../components/Logo';
 const ScoreTrendChart = ({ examHistory }) => {
   const [hoveredPoint, setHoveredPoint] = useState(null);
 
-  // Filter only completed exams (non-violated), sorted chronologically
+  // Map all exams chronologically (oldest first)
   const dataPoints = useMemo(() => {
-    return examHistory
-      .filter(e => !e.violated)
-      .reverse() // oldest first
+    if (!examHistory || examHistory.length === 0) return [];
+    return [...examHistory]
+      .reverse()
       .map((exam, idx) => ({
         index: idx,
-        score: exam.percentage || 0,
-        accuracy: exam.accuracy || 0,
-        date: new Date(exam.date),
-        label: new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numeric' }).format(new Date(exam.date)),
+        score: Math.max(0, exam.percentage ?? (exam.total ? Math.round(((exam.score || 0) / exam.total) * 100) : 0)),
+        accuracy: Math.max(0, exam.accuracy ?? (exam.attempted ? Math.round(((exam.correct || 0) / exam.attempted) * 100) : 0)),
+        date: new Date(exam.date || Date.now()),
+        label: exam.date ? new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numeric' }).format(new Date(exam.date)) : `#${idx + 1}`,
         total: exam.total || 0,
         correct: exam.correct || 0,
+        violated: !!exam.violated,
+        violationReason: exam.violationReason,
       }));
   }, [examHistory]);
 
-  if (dataPoints.length < 2) {
+  if (dataPoints.length === 0) {
     return (
       <div className="flex flex-col items-center justify-center py-10 th-muted text-sm">
         <Activity className="w-8 h-8 mb-3 th-faint" />
-        Complete at least 2 exams to see your score trend.
+        No exams recorded yet. Take an exam to see your score trend.
       </div>
     );
   }
@@ -49,16 +53,24 @@ const ScoreTrendChart = ({ examHistory }) => {
   const minScore = 0;
 
   // Scale functions
-  const xScale = (i) => padding.left + (i / (dataPoints.length - 1)) * chartW;
+  const xScale = (i) => {
+    if (dataPoints.length <= 1) {
+      return padding.left + chartW / 2;
+    }
+    return padding.left + (i / (dataPoints.length - 1)) * chartW;
+  };
+
   const yScale = (val) => padding.top + chartH - ((val - minScore) / (maxScore - minScore)) * chartH;
 
   // Build SVG path for the line
-  const linePath = dataPoints
-    .map((p, i) => `${i === 0 ? 'M' : 'L'} ${xScale(i).toFixed(1)} ${yScale(p.score).toFixed(1)}`)
-    .join(' ');
+  const linePath = dataPoints.length > 1
+    ? dataPoints.map((p, i) => `${i === 0 ? 'M' : 'L'} ${xScale(i).toFixed(1)} ${yScale(p.score).toFixed(1)}`).join(' ')
+    : `M ${padding.left} ${yScale(dataPoints[0].score).toFixed(1)} L ${padding.left + chartW} ${yScale(dataPoints[0].score).toFixed(1)}`;
 
   // Build area path (fill under the line)
-  const areaPath = `${linePath} L ${xScale(dataPoints.length - 1).toFixed(1)} ${(padding.top + chartH).toFixed(1)} L ${padding.left.toFixed(1)} ${(padding.top + chartH).toFixed(1)} Z`;
+  const areaPath = dataPoints.length > 1
+    ? `${linePath} L ${xScale(dataPoints.length - 1).toFixed(1)} ${(padding.top + chartH).toFixed(1)} L ${padding.left.toFixed(1)} ${(padding.top + chartH).toFixed(1)} Z`
+    : `${linePath} L ${padding.left + chartW} ${(padding.top + chartH).toFixed(1)} L ${padding.left} ${(padding.top + chartH).toFixed(1)} Z`;
 
   // Horizontal grid lines
   const gridLines = [0, 25, 50, 75, 100];
@@ -589,7 +601,25 @@ const AccuracyBarChart = ({ examHistory }) => {
 // ============================================================
 const Overview = () => {
   const navigate = useNavigate();
-  const { examHistory, user } = useStore();
+  const { user, examHistory, setExamHistory } = useStore();
+  const [error, setError] = useState(null);
+
+  // Real-time Firestore listener for live updates on the Overview page
+  useEffect(() => {
+    let unsubscribe = () => {};
+    if (user?.uid) {
+      unsubscribe = subscribeToUserExams(user.uid, (data, err) => {
+        if (!err && Array.isArray(data)) {
+          setExamHistory(data);
+        } else if (err) {
+          setError(err.message || 'Could not load your performance analytics.');
+        }
+      });
+    } else {
+      setExamHistory([]);
+    }
+    return () => unsubscribe();
+  }, [user?.uid, setExamHistory]);
 
   // Calculate aggregated stats
   const stats = useMemo(() => {
@@ -917,6 +947,12 @@ const Overview = () => {
           </div>
         )}
       </main>
+
+      <ErrorPopup
+        error={error}
+        title="Failed to Load Analytics"
+        onClose={() => setError(null)}
+      />
     </div>
   );
 };

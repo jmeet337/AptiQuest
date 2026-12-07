@@ -4,6 +4,7 @@ import useStore from '../store/useStore';
 import { CheckCircle, XCircle, MinusCircle, GraduationCap, TrendingUp, RotateCcw, BarChart3 } from 'lucide-react';
 import ThemeToggle from '../components/ThemeToggle';
 import Logo from '../components/Logo';
+import ErrorPopup from '../components/ErrorPopup';
 import { saveExamResult as saveToFirestore } from '../services/dbService';
 
 const Results = () => {
@@ -11,6 +12,7 @@ const Results = () => {
   const { examData, examConfig, resetExam, user, saveExamResult } = useStore();
   const [results, setResults] = useState(null);
   const [showDetails, setShowDetails] = useState(false);
+  const [error, setError] = useState(null);
   const savedRef = useRef(false);
 
   useEffect(() => {
@@ -72,6 +74,8 @@ const Results = () => {
         duration: examConfig.duration,
         violated: !!examData.violationReason,
         violationReason: examData.violationReason || null,
+        userEmail: user?.email || null,
+        userId: user?.uid || null,
         ...resultData,
       };
       
@@ -79,9 +83,10 @@ const Results = () => {
       saveExamResult(resultObj);
       
       if (user?.uid) {
-        saveToFirestore(user.uid, resultObj).then((res) => {
+        saveToFirestore(user.uid, resultObj, user.email).then((res) => {
           if (!res.success) {
             console.error("Failed to save to Firestore", res.error);
+            setError(res.error || "Failed to save your exam result to the cloud.");
           }
         });
       }
@@ -263,6 +268,12 @@ const Results = () => {
           </button>
         </div>
       </main>
+
+      <ErrorPopup
+        error={error}
+        title="Failed to Save Result"
+        onClose={() => setError(null)}
+      />
     </div>
   );
 };

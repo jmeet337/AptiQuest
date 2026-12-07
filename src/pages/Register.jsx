@@ -5,6 +5,7 @@ import { GraduationCap, Mail, Lock, UserPlus, ShieldCheck, Zap, Target } from 'l
 import useStore from '../store/useStore';
 import ThemeToggle from '../components/ThemeToggle';
 import Logo from '../components/Logo';
+import ErrorPopup from '../components/ErrorPopup';
 
 const Register = () => {
   const [email, setEmail] = useState('');
@@ -62,12 +63,6 @@ const Register = () => {
               <h2 className="text-2xl font-display font-bold th-heading mb-2">Create your account</h2>
               <p className="th-muted">Start your interview preparation today</p>
             </div>
-            
-            {error && (
-              <div className="bg-rose-500/10 border border-rose-500/30 text-rose-400 p-4 rounded-xl mb-6 text-sm animate-slide-up">
-                {error}
-              </div>
-            )}
 
             {successMsg ? (
               <div className="text-center animate-slide-up py-4">
@@ -202,6 +197,8 @@ const Register = () => {
           </div>
         </div>
       </div>
+
+      <ErrorPopup error={error} title="Registration Failed" onClose={() => setError(null)} />
     </div>
   );
 };

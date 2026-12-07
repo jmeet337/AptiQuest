@@ -80,7 +80,7 @@ const Landing = () => {
             {!user && (
               <button 
                 onClick={() => navigate('/login')}
-                className="w-full sm:w-auto glass text-primary-500 dark:text-white px-8 py-4 rounded-2xl font-semibold text-lg hover:bg-white/10 transition-colors"
+                className="w-full sm:w-auto glass th-heading px-8 py-4 rounded-2xl font-semibold text-lg hover:text-primary-500 hover:border-primary-500/40 card-hover transition-all"
               >
                 Log Into Account
               </button>
